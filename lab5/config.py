@@ -1,5 +1,4 @@
 import random
-
 INGREDIENTS_POOL = {}
 POTIONS_POOL = {}
 RECIPE = {}
@@ -10,12 +9,12 @@ for i in range(1, 205):
 for i in range(1, 51):
     POTIONS_POOL[f"Potion_{i}"] = random.randint(40, 150)
 
-ingredients = list(INGREDIENTS_POOL.keys())
+_ingredient_names = list(INGREDIENTS_POOL.keys())
 
 for i in range(1, 51):
     RECIPE[f"Potion_{i}"] = [
-        ingredients[i * 3 % 204],
-        ingredients[i * 7 % 204]
+        _ingredient_names[i * 3 % 204],
+        _ingredient_names[i * 7 % 204]
     ]
 
 WIN_GOLD = 1000
