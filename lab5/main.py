@@ -1,73 +1,69 @@
-from config import *
+from config import INGREDIENT_SLOTS, INGREDIENT_STACK, POTION_SLOTS, POTION_STACK
 from inventory import show_inventory
-from game_logic import *
-
-
-def show_all_inventory():
-    print("\n--- INGREDIENTS ---")
-    show_inventory(ingredients, INGREDIENT_SLOTS, INGREDIENT_STACK)
-
-    print("\n--- POTIONS ---")
-    show_inventory(potions, POTION_SLOTS, POTION_STACK)
+from game_logic import (
+    ingredients,
+    potions,
+    start_day,
+    show_recipes,
+    craft_potion,
+    show_status,
+    end_day,
+    check_game,
+)
 
 
 def main():
-    print("========================")
-    print("      RPG ALCHEMIST")
-    print("========================")
-
-    print("You have", MAX_DAYS, "days.")
-    print("Your goal:", WIN_GOLD, "gold.")
-
+    print("=== ALCHEMIST RPG ===")
     start_day()
 
-    while check_game() == "PLAY":
+    while True:
         try:
-            print("\n1. Show inventory")
-            print("2. Show recipes")
-            print("3. Craft potion")
-            print("4. Show status")
-            print("5. End day")
+            status = check_game()
+            if status == "WIN":
+                print("\nCONGRATULATIONS! You earned enough gold and won the game!")
+                break
+            elif status == "LOSE":
+                print("\nGAME OVER! Time ran out and you didn't collect enough gold.")
+                break
 
-            choice = input("\nChoose action: ")
+            print("\nChoose an action:")
+            print("1 - Show status")
+            print("2 - Show ingredients inventory")
+            print("3 - Show potions inventory")
+            print("4 - Show recipes")
+            print("5 - Craft potion")
+            print("6 - End day (sell potions)")
+            print("0 - Exit game")
+
+            choice = input("Your choice: ").strip()
 
             if choice == "1":
-                show_all_inventory()
-
-            elif choice == "2":
-                show_recipes()
-
-            elif choice == "3":
-                number = int(input("Enter potion number (1-50): "))
-                craft_potion(number)
-
-            elif choice == "4":
                 show_status()
-
+            elif choice == "2":
+                print("\n--- INGREDIENTS ---")
+                show_inventory(ingredients, INGREDIENT_SLOTS, INGREDIENT_STACK)
+            elif choice == "3":
+                print("\n--- POTIONS ---")
+                show_inventory(potions, POTION_SLOTS, POTION_STACK)
+            elif choice == "4":
+                show_recipes()
             elif choice == "5":
+                num = int(input("Enter potion number (1-50): "))
+                craft_potion(num)
+            elif choice == "6":
                 end_day()
-
+            elif choice == "0":
+                print("Exiting game...")
+                break
             else:
-                print("Wrong choice!")
+                raise ValueError("Unknown command! Enter a number from 0 to 6.")
 
-        except ValueError:
-            print("Please enter a number!")
-
+        except ValueError as error:
+            print("Input error:", error)
         except Exception as error:
-            print("Game error:", error)
-
-    print("\n========================")
-
-    if check_game() == "WIN":
-        print("YOU WIN!")
-        print("You saved your alchemy laboratory!")
-
-    else:
-        print("GAME OVER!")
-        print("You could not save your laboratory.")
-
-    print("Final gold:", gold)
+            print("Unexpected error:", error)
 
 
 if __name__ == "__main__":
     main()
+
