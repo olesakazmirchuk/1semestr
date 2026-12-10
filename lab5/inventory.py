@@ -55,3 +55,16 @@ def show_inventory(inventory, max_slots, stack):
     else:
         for name, quantity in inventory.items():
             print(name, "-", quantity)
+            def show_inventory(inventory, max_slots, stack):
+    try:
+        print("Slots:", count_slots(inventory, stack), "/", max_slots)
+
+        if len(inventory) == 0:
+            print("Inventory is empty.")
+        else:
+            for name, quantity in inventory.items():
+                used_slots = (quantity + stack - 1) // stack
+                print(f"- {name}: {quantity} pcs ({used_slots} slot(s))")
+    except Exception as error:
+        print("Display inventory error:", error)
+
