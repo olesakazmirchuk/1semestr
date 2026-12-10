@@ -1,124 +1,72 @@
-
-from config import MAX_DAYS, RECEPI, WIN_ZOLOTO
-from game_logic import AlchemyGame
-
-
-def show_inventory(game):
-    print(f"\nIngredients ({game.inv_ing.get_info()} slots):")
-
-    if game.inv_ing.slots:
-        for name, quantity in game.inv_ing.slots.items():
-            print(f"{name}: {quantity}")
-    else:
-        print("No ingredients.")
-
-    print(f"\nPotions ({game.inv_pot.get_info()} slots):")
-
-    if game.inv_pot.slots:
-        for name, quantity in game.inv_pot.slots.items():
-            print(f"{name}: {quantity}")
-    else:
-        print("No potions.")
+from config import *
+from inventory import show_inventory
+from game_logic import *
 
 
-def show_recipes():
-    print("\n--- Potion recipes ---")
+def show_all_inventory():
+    print("\n--- INGREDIENTS ---")
+    show_inventory(ingredients, INGREDIENT_SLOTS, INGREDIENT_STACK)
 
-    for potion_name, ingredients in RECEPI.items():
-        print(
-            f"{potion_name}: "
-            f"{ingredients[0]} + {ingredients[1]}"
-        )
-
-
-def craft_potion(game):
-    try:
-        number = input("Enter potion number (1-50): ").strip()
-
-        if not number.isdigit():
-            raise ValueError("Enter a number.")
-
-        number = int(number)
-
-        if number < 1 or number > 50:
-            raise ValueError("Number must be from 1 to 50.")
-
-        game.craft(f"Potion_{number}")
-
-    except ValueError as error:
-        print(f"Input error: {error}")
-
-    else:
-        print("Command processed.")
-
-    finally:
-        print("---")
+    print("\n--- POTIONS ---")
+    show_inventory(potions, POTION_SLOTS, POTION_STACK)
 
 
 def main():
-    print("=== RPG ALCHEMIST ===")
-    print(f"Goal: earn {WIN_ZOLOTO} gold in {MAX_DAYS} days.")
+    print("========================")
+    print("      RPG ALCHEMIST")
+    print("========================")
 
-    try:
-        game = AlchemyGame()
+    print("You have", MAX_DAYS, "days.")
+    print("Your goal:", WIN_GOLD, "gold.")
 
-        while True:
-            status = game.check_status()
+    start_day()
 
-            if status == "WIN":
-                print("\nVICTORY! You saved your laboratory!")
-                print(f"Your gold: {game.zoloto}")
-                break
-
-            if status == "LOSE":
-                print("\nDEFEAT! You lost your laboratory.")
-                print(f"Your gold: {game.zoloto}/{WIN_ZOLOTO}")
-                break
-
-            print(f"\nDay: {game.den}/{MAX_DAYS}")
-            print(f"Gold: {game.zoloto}/{WIN_ZOLOTO}")
-            print("\n1. Inventory")
-            print("2. Recipes")
+    while check_game() == "PLAY":
+        try:
+            print("\n1. Show inventory")
+            print("2. Show recipes")
             print("3. Craft potion")
-            print("4. Sell potions and end day")
-            print("5. Exit")
+            print("4. Show status")
+            print("5. End day")
 
-            choice = input("Choose action: ").strip()
+            choice = input("\nChoose action: ")
 
-            try:
-                if choice == "1":
-                    show_inventory(game)
+            if choice == "1":
+                show_all_inventory()
 
-                elif choice == "2":
-                    show_recipes()
+            elif choice == "2":
+                show_recipes()
 
-                elif choice == "3":
-                    craft_potion(game)
+            elif choice == "3":
+                number = int(input("Enter potion number (1-50): "))
+                craft_potion(number)
 
-                elif choice == "4":
-                    game.sell_potions()
+            elif choice == "4":
+                show_status()
 
-                elif choice == "5":
-                    print("You left the game.")
-                    break
-
-                else:
-                    print("Invalid command.")
-
-            except (ValueError, KeyError, IndexError) as error:
-                print(f"Action error: {error}")
+            elif choice == "5":
+                end_day()
 
             else:
-                print("Action completed.")
+                print("Wrong choice!")
 
-            finally:
-                print("---")
+        except ValueError:
+            print("Please enter a number!")
 
-    except (ValueError, KeyError, IndexError) as error:
-        print(f"Game error: {error}")
+        except Exception as error:
+            print("Game error:", error)
 
-    finally:
-        print("Game finished.")
+    print("\n========================")
+
+    if check_game() == "WIN":
+        print("YOU WIN!")
+        print("You saved your alchemy laboratory!")
+
+    else:
+        print("GAME OVER!")
+        print("You could not save your laboratory.")
+
+    print("Final gold:", gold)
 
 
 if __name__ == "__main__":
