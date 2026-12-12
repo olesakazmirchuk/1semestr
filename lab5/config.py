@@ -1,6 +1,4 @@
 import random
-
-
 WIN_GOLD = 1000
 MAX_DAYS = 10
 DAILY_INGREDIENTS = 5
