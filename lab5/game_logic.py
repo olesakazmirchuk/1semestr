@@ -1,4 +1,5 @@
 import random
+
 from config import (
     INGREDIENTS_POOL,
     POTIONS_POOL,
@@ -9,9 +10,11 @@ from config import (
     INGREDIENT_SLOTS,
     POTION_SLOTS,
     INGREDIENT_STACK,
-    POTION_STACK,
+    POTION_STACK
 )
+
 from inventory import add_item, remove_item, count_slots
+
 
 day = 1
 gold = 0
@@ -21,42 +24,41 @@ potions = {}
 
 
 def start_day():
-    try:
-        print("\nDAY", day)
+    print("\nDAY", day)
 
-        for i in range(DAILY_INGREDIENTS):
-            name = random.choice(list(INGREDIENTS_POOL.keys()))
+    for i in range(DAILY_INGREDIENTS):
+        name = random.choice(list(INGREDIENTS_POOL.keys()))
 
-            if add_item(ingredients, name, 1, INGREDIENT_SLOTS, INGREDIENT_STACK):
-                print("Received:", name)
-
-    except Exception as error:
-        print("Day error:", error)
+        if add_item(
+            ingredients, name, 1,
+            INGREDIENT_SLOTS, INGREDIENT_STACK
+        ):
+            print("Received:", name)
 
 
 def show_recipes():
-    try:
-        print("\n--- RECIPES ---")
-        for name, recipe in RECIPE.items():
-            print(name, ":", recipe[0], "+", recipe[1])
-    except Exception as error:
-        print("Recipes error:", error)
+    print("\n--- RECIPES ---")
+
+    for name, recipe in RECIPE.items():
+        print(name, ":", recipe[0], "+", recipe[1])
 
 
 def craft_potion(number):
     try:
-        name = "Potion_" + str(number)
-
         if number < 1 or number > 50:
             raise ValueError("Wrong potion number!")
 
+        name = "Potion_" + str(number)
         recipe = RECIPE[name]
 
         for item in recipe:
-            if ingredients.get(item, 0) < recipe.count(item):
+            if ingredients.get(item, 0) < 1:
                 raise ValueError("Not enough ingredients: " + item)
 
-        if not add_item(potions, name, 1, POTION_SLOTS, POTION_STACK):
+        if not add_item(
+            potions, name, 1,
+            POTION_SLOTS, POTION_STACK
+        ):
             return
 
         for item in recipe:
@@ -71,64 +73,59 @@ def craft_potion(number):
 def sell_potions():
     global gold
 
-    try:
-        total = 0
+    total = 0
 
-        for name, quantity in potions.items():
-            price = POTIONS_POOL[name] * quantity
-            total += price
-            print("Sold", name, "x", quantity, "for", price)
+    for name, quantity in potions.items():
+        price = POTIONS_POOL[name] * quantity
+        total += price
 
-        gold += total
-        potions.clear()
+        print("Sold", name, "x", quantity, "for", price)
 
-        print("Earned:", total, "gold")
-        print("Total gold:", gold)
+    gold += total
+    potions.clear()
 
-    except KeyError as error:
-        print("Sale error:", error)
+    print("Earned:", total, "gold")
+    print("Total gold:", gold)
 
 
 def show_status():
-    try:
-        print("\n--- PLAYER STATUS ---")
-        print("Day:", day, "/", MAX_DAYS)
-        print("Gold:", gold, "/", WIN_GOLD)
+    print("\n--- PLAYER STATUS ---")
+    print("Day:", day, "/", MAX_DAYS)
+    print("Gold:", gold, "/", WIN_GOLD)
 
-        print("Ingredients:",
-              count_slots(ingredients, INGREDIENT_STACK),
-              "/", INGREDIENT_SLOTS)
+    print(
+        "Ingredients:",
+        count_slots(ingredients, INGREDIENT_STACK),
+        "/", INGREDIENT_SLOTS
+    )
 
-        print("Potions:",
-              count_slots(potions, POTION_STACK),
-              "/", POTION_SLOTS)
-    except Exception as error:
-        print("Status error:", error)
-
+    print(
+        "Potions:",
+        count_slots(potions, POTION_STACK),
+        "/", POTION_SLOTS
+    )
 
 def check_game():
-    try:
-        if gold >= WIN_GOLD:
-            return "WIN"
+    if gold >= WIN_GOLD:
+        return "WIN"
 
-        if day > MAX_DAYS:
-            return "LOSE"
+    if day > MAX_DAYS:
+        return "LOSE"
 
-        return "PLAY"
-    except Exception as error:
-        print("Check game error:", error)
-        return "PLAY"
+    return "PLAY"
 
 
 def end_day():
     global day
 
-    try:
-        sell_potions()
-        day += 1
+    print("\n--- END OF DAY ---")
 
-        if check_game() == "PLAY":
-            start_day()
+    sell_potions()
+    day += 1
 
-    except Exception as error:
-        print("End day error:", error)
+    if day <= MAX_DAYS:
+        start_day()
+        
+        
+def get_gold():
+    return gold
